@@ -1,13 +1,42 @@
-# AGENTS.md
+# Agent entrypoint
 
-面向所有 AI 编码工具（Claude Code / opencode / Cursor / GitHub Copilot 等）的**标准入口**。
-**唯一规则源是 [.ai/agent.md](.ai/agent.md)，本文件不重复规则、只导航。**
+Before changing repository files:
 
-开工前按序阅读：
+1. Read [`docs/index.md`](docs/index.md).
+2. Read [`docs/architecture.md`](docs/architecture.md).
+3. Read [`docs/technology.md`](docs/technology.md) before choosing component
+   layout, bootstrap files, or commands.
+4. Identify every affected component: app, bounded context, activated
+   boundary contract, or activated technical package.
+5. Read its document under the corresponding `docs/apps/`, `docs/contexts/`,
+   `docs/contracts/`, or `docs/packages/` area when that area exists.
+6. Before activating a new app or context, follow the checklist in its
+   [`apps/README.md`](apps/README.md) or
+   [`contexts/README.md`](contexts/README.md) navigation root.
+7. Read the relevant code and colocated tests before editing.
+8. Read [`docs/evolution.md`](docs/evolution.md) before creating a new
+   component, shared abstraction, contract, profile, or generator.
+9. When changing app delivery shape, cross-app reuse, or external distribution,
+   also read [`docs/adaptation.md`](docs/adaptation.md).
+10. Before adding or removing a repository-root file or directory, read
+   [`docs/root-entries.md`](docs/root-entries.md) and update
+   `root-entries.json` in the same change.
 
-1. [.human/](.human/) —— 约束（目标 / 架构规则 / 偏好 / 术语 / ADR）
-2. [.ai/index.md](.ai/index.md) —— 系统入口（领域 / 特性地图）
-3. [.ai/current.md](.ai/current.md) —— 当前状态
-4. [.ai/agent.md](.ai/agent.md) —— AI 工作规则与门控流程
+While working:
 
-可复用技能统一在 [.skills/](.skills/)（每个技能一个目录，入口为 `SKILL.md`）。
+- Follow the ownership, dependency, public-surface, and evolution rules in
+  [`docs/architecture.md`](docs/architecture.md).
+- Update affected component documents and `docs/index.md` with implementation
+  paths in the same change.
+- For template pressure tests, follow
+  [`docs/evolution.md`](docs/evolution.md); never copy the disposable scenario
+  instance into this repository.
+
+After changing code, run `bun doctor` at the repository root. It validates the
+governance tools and aggregates every applicable component gate; `bun run check`
+is a compatibility alias for the same full path. Report all platform skips; a
+local run with skips is partial evidence and requires a compatible verification
+environment before delivery.
+
+The architecture rules have one source of truth:
+[`docs/architecture.md`](docs/architecture.md). Do not duplicate them here.
