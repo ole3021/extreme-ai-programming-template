@@ -1,6 +1,8 @@
 node_modules/
 dist/
 coverage/
+demo/
+.exdh-local/
 *.tsbuildinfo
 .env
 .env.*

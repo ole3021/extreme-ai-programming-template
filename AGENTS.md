@@ -1,42 +1,31 @@
 # Agent entrypoint
 
-Before changing repository files:
+Before changing this repository:
 
-1. Read [`docs/index.md`](docs/index.md).
-2. Read [`docs/architecture.md`](docs/architecture.md).
-3. Read [`docs/technology.md`](docs/technology.md) before choosing component
-   layout, bootstrap files, or commands.
-4. Identify every affected component: app, bounded context, activated
-   boundary contract, or activated technical package.
-5. Read its document under the corresponding `docs/apps/`, `docs/contexts/`,
-   `docs/contracts/`, or `docs/packages/` area when that area exists.
-6. Before activating a new app or context, follow the checklist in its
-   [`apps/README.md`](apps/README.md) or
-   [`contexts/README.md`](contexts/README.md) navigation root.
-7. Read the relevant code and colocated tests before editing.
-8. Read [`docs/evolution.md`](docs/evolution.md) before creating a new
-   component, shared abstraction, contract, profile, or generator.
-9. When changing app delivery shape, cross-app reuse, or external distribution,
-   also read [`docs/adaptation.md`](docs/adaptation.md).
-10. Before adding or removing a repository-root file or directory, read
-   [`docs/root-entries.md`](docs/root-entries.md) and update
-   `root-entries.json` in the same change.
+1. Read the schema-v3 `ExDH.json`, then require Core Protocol v2 and the
+   Bun/TypeScript profile from the repository Skills.
+2. Read the applicable repository Skill under `.agents/skills/`: use
+   `exdh-feature` for product behavior, `exdh-doctor` for health interpretation,
+   and `exdh-evolve` for accepted structural pressure. Use `exdh-core` to learn
+   or route the method.
+3. Run `bun doctor --map` to discover current components, public surfaces,
+   dependencies, Domain Model entrypoints, and native checks.
+4. For every affected context, read `contexts/<context>/domain/model.md` and
+   every Domain fragment it directly links before reading implementation code.
+5. Read an affected app or contract's colocated `README.md` only for current
+   operational-boundary or compatibility intent that cannot be derived from
+   manifests and code.
 
-While working:
+Preserve existing user changes. When business meaning changes, update the
+Domain Model and receive the semantic confirmation required by ExDH Feature
+before changing executable behavior. Do not create a second business truth in
+feature notes, review files, contracts, or delivery documentation.
 
-- Follow the ownership, dependency, public-surface, and evolution rules in
-  [`docs/architecture.md`](docs/architecture.md).
-- Update affected component documents and `docs/index.md` with implementation
-  paths in the same change.
-- For template pressure tests, follow
-  [`docs/evolution.md`](docs/evolution.md); never copy the disposable scenario
-  instance into this repository.
+Apps own their delivery routes, matching, transport policy, and status mapping.
+Activate a Boundary Contract only for the smallest serializable messages needed
+by confirmed independent participants, unless a public HTTP protocol has been
+explicitly confirmed. Keep non-standard tracked root entries absent or declare
+their repository-wide purpose in `.exdh/root-ownership.json`.
 
-After changing code, run `bun doctor` at the repository root. It validates the
-governance tools and aggregates every applicable component gate; `bun run check`
-is a compatibility alias for the same full path. Report all platform skips; a
-local run with skips is partial evidence and requires a compatible verification
-environment before delivery.
-
-The architecture rules have one source of truth:
-[`docs/architecture.md`](docs/architecture.md). Do not duplicate them here.
+After changing files, run the affected native checks and root `bun doctor`.
+Report every platform skip as partial evidence.

@@ -1,47 +1,63 @@
 # Extreme AI Programming Template
 
-A Bun- and TypeScript-first project skeleton for human and AI collaborative
-development. Its logical architecture remains framework-independent and
-combines bounded contexts, ports and adapters, and evolutionary design inspired
-by Extreme Programming.
+[中文说明](README_ZH_CN.md)
 
-The template intentionally contains no application delivery unit, bounded
-context, boundary contract, technical package, or business behavior. Those
-structures appear only when an accepted requirement creates a real need for
-them.
+A Bun- and TypeScript-first empty project template for human and AI iterative
+development. It keeps product ownership small, delivers features vertically,
+and delays new structure until current evidence requires it.
 
 ## Start here
 
-1. Read the [project map](docs/index.md).
-2. Read the [architecture rules](docs/architecture.md).
-3. Read the [technology defaults](docs/technology.md) before choosing a native
-   layout or component commands.
-4. Read the [evolution protocol](docs/evolution.md) before adding a component or
-   extracting an abstraction.
-5. Use the [application-shape adaptation guide](docs/adaptation.md) to see which
-   delivery forms have been pressure-tested and which remain deliberately open.
-
-Repository governance and normal components use Bun. Expo, React, and
-Node.js-compatible frameworks remain native component choices rather than
-architecture owners. A platform that needs another toolchain registers its
-native checks explicitly.
-
-Activated Bun/TypeScript components join one root workspace, declare
-cross-component dependencies with `workspace:*`, expose intentional public
-entrypoints, and own their aggregate check. The activation checklists live in
-[`apps/README.md`](apps/README.md) and
-[`contexts/README.md`](contexts/README.md); they create no placeholder product
-structure in the empty template.
-
 ```sh
 bun install
+bun doctor --map
+bun doctor --dry-run
 bun doctor
 ```
 
-`bun run check` remains a compatibility alias for the same full verification
-path.
+`bun doctor` is the deterministic verification entrypoint. `bun run check` is
+its compatibility alias. Use `bun doctor --json` for the structured report and
+`bun doctor --explain <RULE_CODE>` for one rule's repair boundary.
 
-Architecture rules live only in `docs/architecture.md`; this README is an
-introduction, not a second source of truth. Physical defaults live in
-`docs/technology.md`, and check execution semantics live in
-`docs/component-checks.md`.
+`ExDH.json` contains only the configuration that can vary per project: its
+schema version and Domain prose language. Doctor's checked-in implementation is
+an internal ExDH control plane under `.exdh/doctor/`; people, CI, and Skills use
+it only through `bun doctor`.
+
+Repository-scoped workflows live in `.agents/skills/`:
+
+- `$exdh-core` explains and routes the ExDH method.
+- `$exdh-feature` confirms and delivers one product behavior.
+- `$exdh-doctor` interprets Doctor output without repairing files.
+- `$exdh-evolve` reorganizes a product only after accepted structural pressure.
+
+## Sources of truth
+
+| Knowledge | Authoritative source |
+| --- | --- |
+| Current business meaning | `contexts/<context>/domain/model.md` and its directly linked fragments |
+| Current components, dependencies, exports, and checks | Directories, manifests, code, and `bun doctor --map` |
+| Reusable architecture and workflow rules | Versioned ExDH Skills and Core Protocol |
+| Accepted structural and compatibility decisions | `.exdh/decisions/*.json` |
+
+An activated Context starts with one Domain Model containing Goal and
+boundaries, Language, Business rules, Scenarios, and an Implementation map.
+Read it before code and update it first when business meaning changes. Domain
+fragments are added only through the controlled split protocol in ExDH Evolve;
+`model.md` remains their only discovery entrypoint.
+
+Apps and boundary contracts may keep a short colocated `README.md` for intent
+that code cannot reliably reveal, such as why an independently operated
+boundary exists or which compatibility policy applies. Do not hand-maintain
+dependency lists, Code maps, check commands, or copies of business rules there;
+Doctor derives the mechanical project map.
+
+Boundary contracts normally share only the smallest serializable messages.
+Apps keep their delivery routes and transport implementation. Standard root
+entries need no inventory; a genuine non-standard tracked entry is declared
+only when needed in `.exdh/root-ownership.json`.
+
+The empty template intentionally contains no product component, generated
+framework project, example business behavior, or CI workflow. Create an app,
+Context, contract, or technical package only when the relevant ExDH activation
+rule has a current owner and evidence.

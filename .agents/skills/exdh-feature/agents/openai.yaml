@@ -1,0 +1,7 @@
+interface:
+  display_name: "ExDH Feature"
+  short_description: "Turn a feature idea into a verified vertical slice"
+  default_prompt: "Use $exdh-feature to expand this idea, confirm its meaning, and deliver the smallest verified feature."
+
+policy:
+  allow_implicit_invocation: true

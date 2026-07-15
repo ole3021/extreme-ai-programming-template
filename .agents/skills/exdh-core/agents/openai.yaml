@@ -1,0 +1,7 @@
+interface:
+  display_name: "ExDH Core"
+  short_description: "Explain and route ExDH project governance"
+  default_prompt: "Use $exdh-core to explain the ExDH structure and route this request."
+
+policy:
+  allow_implicit_invocation: false

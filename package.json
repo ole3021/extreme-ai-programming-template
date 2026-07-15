@@ -11,16 +11,12 @@
   ],
   "scripts": {
     "check": "bun doctor",
-    "check:structure": "bun run tools/check-structure.ts",
-    "doctor": "bun run tools/doctor.ts",
-    "doctor:dry-run": "bun doctor --dry-run",
-    "doctor:json": "bun doctor --json",
-    "doctor:list": "bun doctor --list",
+    "doctor": "bun run .exdh/doctor/cli.ts",
     "format": "biome format --write .",
     "format:check": "biome format .",
     "lint": "biome check .",
-    "test": "bun test tools",
-    "typecheck": "tsc --project tsconfig.tools.json --noEmit"
+    "test": "bun test ./.exdh/doctor/self-test",
+    "typecheck": "tsc --project .exdh/doctor/tsconfig.json --noEmit"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.3",

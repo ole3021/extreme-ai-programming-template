@@ -1,0 +1,7 @@
+interface:
+  display_name: "ExDH Doctor"
+  short_description: "Diagnose project health and prepare safe handoffs"
+  default_prompt: "Use $exdh-doctor to diagnose this repository and produce a structured health handoff."
+
+policy:
+  allow_implicit_invocation: true
