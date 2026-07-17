@@ -1,10 +1,13 @@
 node_modules/
 dist/
 coverage/
-demo/
+.cache/
+.bun/
 .exdh-local/
+.temp/
 *.tsbuildinfo
-.env
-.env.*
-!.env.example
+*.tgz
 .DS_Store
+
+# Local migration snapshot; never part of the rebuilt template.
+backup/

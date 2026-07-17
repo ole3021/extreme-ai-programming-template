@@ -1,31 +1,86 @@
-# Agent entrypoint
+# AI 协作规则
 
-Before changing this repository:
+本文件适用于整个仓库。更深层目录可以补充本地实现说明，但不能放宽这里的语义所有权、依赖方向、命名或验收要求。
 
-1. Read the schema-v3 `ExDH.json`, then require Core Protocol v2 and the
-   Bun/TypeScript profile from the repository Skills.
-2. Read the applicable repository Skill under `.agents/skills/`: use
-   `exdh-feature` for product behavior, `exdh-doctor` for health interpretation,
-   and `exdh-evolve` for accepted structural pressure. Use `exdh-core` to learn
-   or route the method.
-3. Run `bun doctor --map` to discover current components, public surfaces,
-   dependencies, Domain Model entrypoints, and native checks.
-4. For every affected context, read `contexts/<context>/domain/model.md` and
-   every Domain fragment it directly links before reading implementation code.
-5. Read an affected app or contract's colocated `README.md` only for current
-   operational-boundary or compatibility intent that cannot be derived from
-   manifests and code.
+## 人与 AI 的责任
 
-Preserve existing user changes. When business meaning changes, update the
-Domain Model and receive the semantic confirmation required by ExDH Feature
-before changing executable behavior. Do not create a second business truth in
-feature notes, review files, contracts, or delivery documentation.
+- 人拥有业务语言、Context 边界、Domain Model、业务决策、Rule、Scenario、Port、Event 和架构取舍的最终决定权。
+- AI 可以在已确认约束内完成局部类型设计、实现、测试、Adapter、运行组装和保持行为不变的重构。
+- AI 不得为了迁就代码或测试，静默新增、删除或改变业务术语、规则、失败语义、验收结果或 Context 边界。
+- 规格存在缺失、冲突或会改变结果的歧义时，AI 必须指出具体缺口并等待人确认，不能用实现猜测业务答案。
 
-Apps own their delivery routes, matching, transport policy, and status mapping.
-Activate a Boundary Contract only for the smallest serializable messages needed
-by confirmed independent participants, unless a public HTTP protocol has been
-explicitly confirmed. Keep non-standard tracked root entries absent or declare
-their repository-wide purpose in `.exdh/root-ownership.json`.
+## 修改前的读取顺序
 
-After changing files, run the affected native checks and root `bun doctor`.
-Report every platform skip as partial evidence.
+1. 读取根 `exdh.json`、`README.md` 和本文件。
+2. 读取 `skills/exdh-core/SKILL.md`，并按其路由读取本次任务涉及的 References。
+3. 读取目标 Context 的 `README.md`、`context.md` 和 `glossary.md`。
+4. 沿 Context 导航读取相关 `specs/domain-models/`、`specs/use-cases/`、`specs/ports/`、`specs/events/` 与 `specs/decisions/`。
+5. 再读取受影响的 `src/`、公开入口、Platform、Package、Tooling、App、包清单与测试。
+
+开始实现前，必须能够明确指出本次变更对应的业务边界、Rule、Scenario、Port，以及被允许修改的组件。
+
+## 规格与实现位置
+
+- `context.md` 定义 Context 的责任、边界之外及对外关系。
+- `glossary.md` 定义该 Context 的统一业务语言。
+- `specs/domain-models/*.domain-model.md` 定义领域对象、状态与跨用例不变量。
+- `specs/use-cases/*.use-case.md` 定义业务功能、Rules、输入、结果、失败和验收 Scenarios。
+- `specs/ports/inbound/*.inbound-port.md` 定义外部驱动 Context 的能力。
+- `specs/ports/outbound/*.outbound-port.md` 定义 Context 所需的外部能力。
+- `specs/events/*.event.md` 定义业务事件语义。
+- `specs/decisions/NNN-*.md` 记录已确认且需要保留原因的 Context 决策。
+- `src/` 实现上述当前规格；同一业务事实只在一处成为权威定义。
+
+AI 可以维护实现映射和机械链接，但未经确认不能改变规格中的业务语义。
+
+## 依赖方向
+
+完整规则以 `skills/exdh-core/references/dependency-rules.md` 为唯一真源。修改导入、包清单、公开出口或组装前必须读取它，不得在本文件维护第二份依赖矩阵。
+
+最低门槛是：Domain Model、Use Case 和 Port 不依赖 Platform、Package、Tooling、Skill 或 App；Adapter 只能按规则使用 Platform 与有限、显式的 Package；App 只能使用 Context、Platform 与 Package 的公共出口；Platform 与 Package 不得反向依赖业务或 App；生产代码不得依赖 Tooling 或 Skill。
+
+跨 Context 协作必须先按 `skills/exdh-core/references/context-map-rules.md` 确认；满足创建条件时，将真实关系记录在 `contexts/context-map.md`。
+
+## Adapter 与 App
+
+- HTTP、Kafka、CLI 等 Inbound Adapter 位于所属 Context 的 `src/adapters/inbound/`。
+- Persistence、Messaging、External 等 Outbound Adapter 位于所属 Context 的 `src/adapters/outbound/`。
+- Adapter 只转换协议、调用 Port 或实现 Port，不拥有业务规则。
+- App 负责 `main.ts`、启动、容器、运行配置，以及路由、消费者、定时任务、MCP Tool 或 CLI Command 注册；业务处理仍委托给 Context。
+- 通用数据库客户端、Kafka 客户端、Redis、LLM、日志、指标、追踪、安全和测试设施属于 `platform/`，不得混入业务语义。
+- 业务中立的生产基础能力按需进入具体命名的 `packages/`；开发期检查与维护能力按需进入 `tooling/`。
+
+## Scenario 驱动测试
+
+- 每个验收 Scenario 必须有至少一个测试名称包含完全相同的 Scenario ID。
+- `tests/unit/` 验证 Domain Model 和纯函数；`tests/contract/` 验证 Port 或公开 API 契约；`tests/integration/` 验证 Adapter 与真实技术边界；`tests/acceptance/` 验证 Use Case Scenario。
+- Acceptance Test 必须验证 `Given`、`And`、`When`、`Then` 中可观察的业务结果，不得只断言内部调用。
+- 重构必须保持所有已确认 Scenario；新增行为必须先获得对应规格。
+- 运行受影响组件的原生检查，并在条件允许时运行根 `bun run check`、`bun run typecheck` 与 `bun run test`。不要使用裸 `bun test` 扫描仓库。
+
+## 结构增长纪律
+
+- 小型、中型、大型项目遵循 `skills/exdh-core/references/project-structure.md` 和 `skills/exdh-core/references/project-evolution.md` 中的同一结构；规模只决定激活多少目录，不改变职责与依赖方向。
+- 不适用的目录可以不创建，也不使用空文件占位。
+- 当真实需求出现时，在规范位置增量增加或重构，不创建 `common`、`misc`、`helpers`、`utils` 等平行代码桶。
+- 新 Context、App、Package 和 Tooling 组件是一级 Workspace 包。Platform 目录仅在需要独立复用和验证时增加 `package.json` 成为 Workspace 包。
+- 每个 Workspace 包必须拥有薄 `tsconfig.json`、明确的 `include`、公共出口和 `check`、`typecheck`、`test` 脚本。
+- 文件与目录命名遵循 `skills/exdh-core/references/naming-conventions.md`。
+
+## Skills 与工作区保护
+
+- `skills/` 是 Skill 内容唯一可编辑真源；`.agents/skills/` 和 `.claude/skills/` 只能保存指向根 Skill 的相对符号链接。
+- `skills/exdh-core/` 是目录、依赖、命名和结构演进规则的唯一真源；README、AGENTS 与 `docs/` 只能提供导航或不可独立解释的摘要。
+- 保留不属于当前任务的用户改动，不擅自清理、恢复、暂存或覆盖文件。
+- 不复制生成物、缓存、依赖目录或临时文件到正式结构。
+- `.temp/` 只用于被忽略的临时工作，不保存规范、业务事实或项目状态。
+
+## Backup 保护
+
+- `backup/` 是只读、本地且被忽略的迁移参考，不属于项目结构、Workspace、测试、检查或发布物。
+- 未经用户明确发起迁移任务，不复制、修改、删除、格式化或依赖其中的文件。
+- 旧 Contract、Library、Tool、Doctor、CLI、Demo 或 Skill 必须逐项重新确认后才能迁移。
+
+## 暂不实施
+
+Delivery Evidence 分类、Skill 激活自动化、生成器和额外业务场景仍不在本阶段实现范围内。

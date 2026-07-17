@@ -1,7 +1,0 @@
-interface:
-  display_name: "ExDH Evolve"
-  short_description: "Restructure a project from proven architecture pressure"
-  default_prompt: "Use $exdh-evolve to assess this architecture pressure and propose a behavior-preserving evolution."
-
-policy:
-  allow_implicit_invocation: false

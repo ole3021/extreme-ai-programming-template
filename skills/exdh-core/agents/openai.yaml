@@ -1,0 +1,7 @@
+interface:
+  display_name: "ExDH Core"
+  short_description: "Govern ExDH project structure and evolution"
+  default_prompt: "Use $exdh-core to organize this project and evolve its structure safely."
+
+policy:
+  allow_implicit_invocation: true

@@ -4,22 +4,22 @@
   "type": "module",
   "packageManager": "bun@1.3.12",
   "workspaces": [
-    "apps/*",
     "contexts/*",
-    "contracts/*",
-    "packages/*"
+    "apps/*",
+    "packages/*",
+    "tooling/*",
+    "platform/infrastructure/*/*",
+    "platform/observability/*",
+    "platform/security/*",
+    "platform/configuration/*",
+    "platform/testing/*"
   ],
   "scripts": {
-    "check": "bun doctor",
-    "doctor": "bun run .exdh/doctor/cli.ts",
-    "format": "biome format --write .",
-    "format:check": "biome format .",
-    "lint": "biome check .",
-    "test": "bun test ./.exdh/doctor/self-test",
-    "typecheck": "tsc --project .exdh/doctor/tsconfig.json --noEmit"
+    "check": "bun run --workspaces --if-present check",
+    "test": "bun run --workspaces --if-present test",
+    "typecheck": "bun run --workspaces --if-present typecheck"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.3",
     "@types/bun": "1.3.12",
     "typescript": "7.0.2"
   }
