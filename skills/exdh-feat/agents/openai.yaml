@@ -1,0 +1,4 @@
+interface:
+  display_name: "ExDH Feat"
+  short_description: "Add, change, or repair business capabilities"
+  default_prompt: "Use $exdh-feat to add, change, or repair one observable business capability through a confirmed Use Case and an acceptance-test outer loop."

@@ -5,11 +5,14 @@
 ## 基本定义
 
 - “A 依赖 B”包括 A 导入 B、A 的公共 API 暴露 B 的内部类型、A 在包清单中声明 B，或 A 只能通过访问 B 的内部状态才能工作。
-- “公开出口”指 Workspace 包在 `package.json` 的 `exports` 中声明并由 `src/index.ts` 等入口提供的 API。
+- “公开出口”指组件明确声明给外部使用的 API、协议或运行边界；Bun Workspace 源码包通常通过 `package.json` 的 `exports` 与 `src/index.ts` 等入口提供，App 则遵循自身运行时和生态清单。
 - “深层导入”指绕过公开出口，直接导入另一个包的 `src/**` 或其他未导出路径。
 - “基础 Package”指位于 `packages/`、不包含业务语义且明确允许底层复用的包。
 - “有限、显式的 Package”指组件确有职责需要、在自身 `package.json` 中声明，并通过目标 Package 公开出口使用的依赖。不得用 Package 绕过本文的层级约束。
 - 下列生产依赖规则同样约束公共 API 中暴露的类型；测试的额外权限只适用于测试源码。
+- “源码依赖”指生产或测试源码通过导入、类型暴露或 Workspace 内部路径使用另一组件；“构建文件输入”指构建程序读取文件并复制、转换或生成发布内容，不建立运行时代码依赖；“外部安装关系”指发布后由包管理器按已确认包名安装，不等于仓库内 App 到 App 的源码依赖。
+
+当前模板的 Bun Workspace、模板工具交付与 App 运行时自治见 [工具链与运行时配置](toolchain-and-runtime.md)。本文只定义依赖关系，不用具体 App、运行时或包名解释通用规则。
 
 ## 总体方向
 
@@ -142,11 +145,15 @@ Skill ────────────► repository files and Tooling comma
 `apps/<app-name>/`：
 
 - 可以依赖一个或多个 Context 的公开出口、Platform 公开出口及 Package 公开出口。
-- 可以实例化并连接 Context 的 Port、Use Case、Adapter与 Platform 客户端。
+- 可以按自身目标运行时声明框架、SDK、运行库和其他技术依赖；这些依赖只属于该 App，不得反向成为 Context、Platform 或 Package 的隐式依赖。
+- 可以实例化并连接 Context 的 Port、Use Case、Adapter 与 Platform 客户端。
+- 当 App 与被组装组件不在同一运行时、无法源码导入时，应通过已公开的协议、进程边界或交付契约连接，不得复制业务规则或访问对方内部文件。
 - 不得深层导入 Context、Platform 或 Package 的内部文件。
 - 不得依赖另一个 App，也不得被 Context、Platform 或 Package 依赖。
 - 启动、容器、路由、消费者、任务、MCP Tool 和 CLI Command 注册可以控制进程生命周期，但不得承载业务判断。
 - 跨 Context 的运行时组装可以位于 App；跨 Context 的业务语义和关系仍必须由 Context 规格与 `contexts/context-map.md` 定义。
+- Distribution App 可以在构建阶段把明确授权的仓库文件作为输入，但不得把该输入伪装成运行时代码导入，也不得反向修改其真源。
+- App 之间不得通过构建输入共享内部实现；共享源码能力应按职责归入 Context、Platform 或 Package 的公共出口。
 
 ## Platform 依赖
 
@@ -181,9 +188,9 @@ Skill ────────────► repository files and Tooling comma
 
 `skills/<skill-id>/`：
 
-- Skill 是供 Agent 使用的开发期知识与工作流，不属于 Bun Workspace，也不参与生产编译或运行时依赖。
+- Skill 是供 Agent 使用的知识与工作流真源，不是 Workspace 包，也不参与生产源码编译或运行时代码依赖。
 - Skill 可以读取并在任务授权范围内操作仓库中的 Context、App、Platform、Package、Tooling、文档和配置，也可以调用 Tooling。
-- App、Context、Platform、Package 和 Tooling 的生产源码不得导入 Skill；Skill 也不得被发布为生产依赖。
+- App、Context、Platform、Package 和 Tooling 的生产源码不得导入 Skill。Skill 内容可以由 Distribution App 作为构建文件输入形成发布包，但生成内容与包清单不得反向成为 Skill 真源。
 - Skill 的写入权限不改变业务语义所有权：涉及业务规则、边界、失败语义或验收结果的变更，仍须先由人确认。
 
 ## 包级允许矩阵
@@ -198,7 +205,7 @@ Skill ────────────► repository files and Tooling comma
 | Tooling | 可读取，不作为生产导入 | 可读取，不作为生产导入 | 允许 | 可读取，不作为生产导入 | 允许且无循环 | 禁止 |
 | Skill | 可读取和操作 | 可读取和操作 | 可读取和操作 | 可读取和操作 | 可调用 | 不作为运行时依赖 |
 
-“可读取”表示开发工具或 Skill 可以把源码、配置和文档作为文件输入；这不等于它们可以成为生产包的编译期依赖。
+“可读取”表示开发工具、Skill 或被明确授权的 Distribution App 构建可以把源码、配置和文档作为文件输入；这不等于它们可以成为生产包的源码依赖。外部安装关系也不改变矩阵中 App 到 App 源码依赖仍为禁止。
 
 ## 运行时注入
 
@@ -228,3 +235,5 @@ Skill ────────────► repository files and Tooling comma
 6. Platform 与 Package API 没有泄漏业务语义，Adapter 没有新增业务决策。
 7. Tooling 和 Skill 没有进入生产运行时依赖图。
 8. Context Adapter 使用的每个 Package 都是有限、显式并可解释的技术依赖。
+9. 构建文件输入、源码依赖和外部安装关系已经分别标注，发布组装没有制造第二真源或 App 间内部实现共享。
+10. 进入交付产物的生产依赖图符合该组件声明的工具链和目标运行时约束。

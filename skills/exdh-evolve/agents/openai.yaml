@@ -1,0 +1,4 @@
+interface:
+  display_name: "ExDH Evolve"
+  short_description: "Improve structure without changing behavior"
+  default_prompt: "Use $exdh-evolve to improve this project's structure without changing behavior."

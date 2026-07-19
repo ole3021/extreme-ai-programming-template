@@ -37,7 +37,7 @@ AI 可以维护实现映射和机械链接，但未经确认不能改变规格�
 
 完整规则以 `skills/exdh-core/references/dependency-rules.md` 为唯一真源。修改导入、包清单、公开出口或组装前必须读取它，不得在本文件维护第二份依赖矩阵。
 
-最低门槛是：Domain Model、Use Case 和 Port 不依赖 Platform、Package、Tooling、Skill 或 App；Adapter 只能按规则使用 Platform 与有限、显式的 Package；App 只能使用 Context、Platform 与 Package 的公共出口；Platform 与 Package 不得反向依赖业务或 App；生产代码不得依赖 Tooling 或 Skill。
+最低门槛是：Domain Model、Use Case 和 Port 不依赖 Platform、Package、Tooling、Skill 或 App；Adapter 只能按规则使用 Platform 与有限、显式的 Package；Platform 与 Package 不得反向依赖业务或 App；生产源码不得依赖 Tooling 或 Skill。App 的源码依赖、Distribution App 的构建文件输入和发布后的外部安装关系必须按真源规则区分。
 
 跨 Context 协作必须先按 `skills/exdh-core/references/context-map-rules.md` 确认；满足创建条件时，将真实关系记录在 `contexts/context-map.md`。
 
@@ -46,7 +46,7 @@ AI 可以维护实现映射和机械链接，但未经确认不能改变规格�
 - HTTP、Kafka、CLI 等 Inbound Adapter 位于所属 Context 的 `src/adapters/inbound/`。
 - Persistence、Messaging、External 等 Outbound Adapter 位于所属 Context 的 `src/adapters/outbound/`。
 - Adapter 只转换协议、调用 Port 或实现 Port，不拥有业务规则。
-- App 负责 `main.ts`、启动、容器、运行配置，以及路由、消费者、定时任务、MCP Tool 或 CLI Command 注册；业务处理仍委托给 Context。
+- `apps/` 保存具有独立交付生命周期的最终单元：Runtime App 负责启动与组装，Distribution App 负责发布组装；具体形态与文件按结构真源按需选择。
 - 通用数据库客户端、Kafka 客户端、Redis、LLM、日志、指标、追踪、安全和测试设施属于 `platform/`，不得混入业务语义。
 - 业务中立的生产基础能力按需进入具体命名的 `packages/`；开发期检查与维护能力按需进入 `tooling/`。
 
@@ -63,9 +63,16 @@ AI 可以维护实现映射和机械链接，但未经确认不能改变规格�
 - 小型、中型、大型项目遵循 `skills/exdh-core/references/project-structure.md` 和 `skills/exdh-core/references/project-evolution.md` 中的同一结构；规模只决定激活多少目录，不改变职责与依赖方向。
 - 不适用的目录可以不创建，也不使用空文件占位。
 - 当真实需求出现时，在规范位置增量增加或重构，不创建 `common`、`misc`、`helpers`、`utils` 等平行代码桶。
-- 新 Context、App、Package 和 Tooling 组件是一级 Workspace 包。Platform 目录仅在需要独立复用和验证时增加 `package.json` 成为 Workspace 包。
-- 每个 Workspace 包必须拥有薄 `tsconfig.json`、明确的 `include`、公共出口和 `check`、`typecheck`、`test` 脚本。
+- 新 Context、Package 和 Tooling 组件是一级 Bun Workspace 包。Platform 目录仅在需要独立复用和验证时增加 `package.json` 成为 Workspace 包；App 只有在采用兼容 `package.json` 时才加入根 Workspace。
+- 每个 Workspace 包必须声明适合其形态的交付表面与原生检查；只有存在 TypeScript 源码或检查时才需要薄 `tsconfig.json` 与明确 `include`。
 - 文件与目录命名遵循 `skills/exdh-core/references/naming-conventions.md`。
+
+## 工具链与交付运行时
+
+- 本模板的安装、Workspace 协调、开发检查、内部 Tooling 和构建使用 Bun，并共享根 `bun.lock`。
+- 模板自身发布的可执行工具和 JavaScript 工具包以 Node.js 为目标运行时；这一约束不得扩大到用户 App。
+- App 可以使用 Web、Mobile、Node.js、Bun、Python 或其他运行时和依赖；用户负责安装额外环境，AI 按该 App 声明的原生工具实施和验证。
+- 包清单、构建输出、App 运行时自治与验证要求以 `skills/exdh-core/references/toolchain-and-runtime.md` 为唯一真源。
 
 ## Skills 与工作区保护
 
@@ -81,6 +88,6 @@ AI 可以维护实现映射和机械链接，但未经确认不能改变规格�
 - 未经用户明确发起迁移任务，不复制、修改、删除、格式化或依赖其中的文件。
 - 旧 Contract、Library、Tool、Doctor、CLI、Demo 或 Skill 必须逐项重新确认后才能迁移。
 
-## 暂不实施
+## 能力确认
 
-Delivery Evidence 分类、Skill 激活自动化、生成器和额外业务场景仍不在本阶段实现范围内。
+Skill 激活自动化、生成器和发布组装可以在具体输入、输出、消费者及发布边界确认后实施；任何新增业务语义、Context、Use Case、Port 或验收结果仍须先由人确认。

@@ -35,12 +35,12 @@
 
 ## 小型项目
 
-小型项目可以只有一个 Context、一个 Use Case、必要的规格与实现，以及一个 App：
+小型项目可以只有一个 Context、一个 Use Case、必要的规格与实现，以及一个按需激活的 App：
 
 - 只创建当前行为需要的 `specs/`、`src/` 与测试分类。
 - 没有外部能力时，不创建 Outbound Port、Outbound Adapter 或 Platform 模块。
 - 没有多 Context 协作时，不创建 `contexts/context-map.md`。
-- 没有独立 Worker、Scheduler、CLI 或 MCP 生命周期时，不创建对应 App。
+- 没有独立运行边界或独立外部交付生命周期时，不创建 App。
 - 没有真实生产复用时，不创建 Package；没有真实开发工具时，不创建 Tooling 包。
 
 代码少不是把业务、协议、数据库和启动流程写进同一个文件的理由。即使目录精简，依赖方向和语义所有权仍须成立。
@@ -54,7 +54,8 @@
 | 新的独立业务语言、决策权或一致性边界 | 新建 Context，并按需创建或更新 `contexts/context-map.md` |
 | 新的外部驱动协议 | 在所属 Context 增加 Inbound Port 与 Inbound Adapter |
 | 新的外部能力依赖 | 在所属 Context 增加 Outbound Port 与 Outbound Adapter |
-| 第二个独立部署、伸缩或故障边界 | 新建 App |
+| 新的独立启动、部署、伸缩或故障边界 | 新建 Runtime App |
+| 新的直接面向外部用户、具有独立安装、发布、版本和兼容生命周期的最终交付单元 | 新建 Distribution App |
 | 多个 Adapter 需要相同基础设施生命周期或供应商封装 | 提取具体命名的 Platform 能力 |
 | 多个生产组件需要相同且业务中立的基础行为 | 提取具体命名的 Package |
 | 开发或 CI 反复执行相同确定性操作 | 建立具体 Tooling 包 |
@@ -66,7 +67,7 @@
 大型项目继续沿用同一地图，并强化包级边界：
 
 - Context 按业务语言、决策所有权和一致性边界拆分，不按数据库表、协议或临时团队拆分。
-- 每个 Context、App、Platform 能力和 Package 保持最小公共出口、明确负责人、独立清单和原生检查。
+- 每个 Context、App、Platform 能力和 Package 保持最小公共出口或交付表面、明确负责人、独立清单和原生检查。
 - 多个 App 通过 Context、Platform 和 Packages 的公共出口组装，不互相导入内部代码。
 - Platform 按具体基础设施能力拆分；Packages 按业务中立基础能力拆分；两者不合并成全局工具桶。
 - `contexts/context-map.md` 覆盖全部跨 Context 关系，契约或方向变化先更新关系再改实现。
@@ -77,12 +78,12 @@
 以下信号要求审查，而不是自动触发拆分：
 
 - 一个目录同时使用两套业务语言或由不同角色决定同一结果。
-- 一个 App 同时承担不同部署、伸缩、权限或故障恢复边界。
+- 一个 Runtime App 同时承担不同部署、伸缩、权限或故障恢复边界，或一个 App 混合不一致的发布与兼容生命周期。
 - Use Case 直接读取环境、访问数据库或调用外部 SDK。
 - Adapter 开始决定业务状态、拒绝原因或业务失败。
 - Platform API 出现 Context 专属术语、Rule 或 Scenario。
 - Package 开始包含领域实体、业务默认值或某个 App 的流程。
-- 生产代码导入 Tooling，或 Skill 内容成为运行时资源。
+- 生产源码导入 Tooling 或 Skill，或 Skill 发布组装制造了第二份可编辑真源。
 - 多个包通过相对路径深层导入，或依赖图出现循环。
 - `docs/`、README 与 Skill References 对同一规则给出不同答案。
 
@@ -95,6 +96,9 @@
 | Use Case 直接使用数据库、HTTP、消息或环境 | 定义 Outbound Port，由 Adapter 实现 |
 | 多个 Adapter 重复供应商连接与生命周期 | 具体命名的 Platform 能力 |
 | 多个生产组件重复业务中立基础逻辑 | 具体命名的 Package |
+| 直接面向外部安装的最终产品被放入 Package | 具有独立发布生命周期的 App |
+| 仅供仓库开发或 CI 的工具被放入 App | 具体命名的 Tooling |
+| Skill 发布生成物出现手工维护内容 | 修改根 `skills/` 真源并重新生成发布物 |
 | Platform 或 Package 出现业务术语和失败 | 移回拥有该语义的 Context |
 | 生产代码依赖 Tooling | 移除运行时依赖，把操作留在开发流程 |
 | Context 之间深层导入 | 公开 Port、Event 或 App 组装，并更新 Context Map |
@@ -111,7 +115,8 @@
 - 不让 App 成为跨 Context 业务规则的长期归宿。
 - 不用路径别名、动态导入、重导出或测试出口掩盖循环和深层依赖。
 - 不把 `.temp/`、`backup/`、Agent 发现链接或生成物变成真源。
-- 不预建未确认的 Doctor、依赖检查器、生成器或激活自动化。
+- 不因内部脚本、单次 CI 操作、可复用函数或“可以对外发布”而创建 App。
+- 不在具体输入、输出、消费者和发布边界尚未确认时预建生成器或激活自动化；确认后不得再以全局禁令阻止实施。
 
 ## 变更检查
 
@@ -125,3 +130,4 @@
 6. Rule、Scenario、Port、Event 和业务失败语义没有被结构重构改变。
 7. 旧路径、重复文档、临时文件和失效链接已经处理。
 8. 相关组件及根级检查已经运行，未运行项已经明确报告。
+9. 可执行工具与交付产物已经通过各自声明的工具链和目标运行时检查；模板仓库与 App 的不同边界见 [工具链与运行时配置](toolchain-and-runtime.md)。

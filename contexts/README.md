@@ -18,7 +18,8 @@ contexts/
     │   ├── domain-models/
     │   │   └── <domain-concept>.domain-model.md
     │   ├── use-cases/
-    │   │   └── <verb-noun>.use-case.md
+    │   │   ├── <verb-noun>.use-case.md
+    │   │   └── <verb-noun>.verification-map.md
     │   ├── ports/
     │   │   ├── inbound/
     │   │   │   └── <capability>.inbound-port.md
@@ -95,21 +96,27 @@ Context 边界由人确认。AI 可以指出冲突或建议调整，但不得因
 
 每份 `<verb-noun>.use-case.md` 定义一个可执行的业务能力，至少包含：
 
+- 稳定且在 Context 内唯一的 Use Case ID；
 - 意图与参与者；
 - 输入、成功结果和业务失败；
-- 稳定且在 Context 内唯一的 Rule ID；
-- 使用的入站与出站 Port；
-- 产生或消费的业务事件；
-- Rule、Scenario 到实现和测试的映射；
+- 稳定且在 Context 内唯一的 Rule、Scenario 和 Acceptance Criterion ID；
+- 实际使用的 Domain Model、Port、Event 与 App 入口引用；
 - 使用固定关键字的验收场景。
 
+同目录的 `<verb-noun>.verification-map.md` 与 Use Case 使用相同业务词干，只保存每个已进入实现的 Scenario ID 到主要 Acceptance Test 的两列映射。它不是业务规格或实现索引，不复述 Rule、Acceptance Criterion、实现位置、运行结果或历史。
+
+具体字段与写法见 `exdh-feat` 的 [Use Case 规格](../skills/exdh-feat/references/use-case-specification.md) 和 [Verification Map 追溯规则](../skills/exdh-feat/references/traceability-rules.md)。
+
 ```text
+Use Case: UC-<USE-CASE>
+Rule: RL-<USE-CASE>-001
+
 Scenario: SC-<USE-CASE>-001
 Given ...
 And ...
 When ...
-Then ...
-And ...
+Then [AC-<USE-CASE>-001] ...
+And [AC-<USE-CASE>-002] ...
 ```
 
 `Scenario`、`Given`、`And`、`When`、`Then` 保持英文，正文使用项目配置的语言。每个 Scenario 必须有包含同一 Scenario ID 的验收测试。
@@ -193,7 +200,7 @@ Context 唯一公共代码入口。只导出其他 Context 或 App 实际需要�
 - 目录和文件使用有业务含义的英文 kebab-case；不要使用拼音、空格或含义不明的缩写。
 - Context 名称使用稳定的业务能力名，不使用 `service`、`system`、`module` 等技术后缀。
 - Domain Model 规格：`<domain-concept>.domain-model.md`。
-- Use Case 规格与实现：`<verb-noun>.use-case.md`、`<verb-noun>.use-case.ts`。
+- Use Case 规格、验证映射与实现：`<verb-noun>.use-case.md`、`<verb-noun>.verification-map.md`、`<verb-noun>.use-case.ts`。
 - Port 规格与实现：`<capability>.inbound-port.*` 或 `<capability>.outbound-port.*`。
 - 业务事件使用已经发生的事实命名，文件为 `<past-tense-event>.event.md`。
 - 入站 Adapter：`<capability>.<technology>.in-adapter.ts`。

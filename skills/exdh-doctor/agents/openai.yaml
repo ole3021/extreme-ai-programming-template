@@ -1,0 +1,4 @@
+interface:
+  display_name: "ExDH Doctor"
+  short_description: "Diagnose project health and guide remediation"
+  default_prompt: "Use $exdh-doctor to diagnose project health and propose evidence-based remediation."

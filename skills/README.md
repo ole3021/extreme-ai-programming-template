@@ -2,6 +2,17 @@
 
 `skills/` 是本项目所有 Skill 内容的唯一可编辑真源。Skill 的说明、参考资料、脚本和资源都必须在这里创建和维护。
 
+## 项目 Skills
+
+| Skill | 核心问题 | 是否修改代码 | 主要输出 |
+| --- | --- | --- | --- |
+| `exdh-core` | 项目应遵循什么规则 | 否 | 规则、协议、术语、完成标准 |
+| `exdh-feat` | 如何安全增加或修改一个业务能力 | 是 | Spec、Plan、Tests、Implementation、Validation |
+| `exdh-evolve` | 如何改善整体结构而不破坏行为 | 是 | Refactoring Proposal、Migration Plan、Refactored Code |
+| `exdh-doctor` | 项目当前有哪些健康问题 | 默认否 | Health Report、Evidence、Severity、Remediation Plan |
+
+`exdh-core` 是其余三个 Skill 的共同治理约束，不执行它们负责的代码变更。`exdh-doctor` 默认只读；诊断完成且用户明确确认后，可以直接修复有证据支持的问题代码，但不得绕过业务语义确认要求。
+
 ## 约定结构
 
 ```text
